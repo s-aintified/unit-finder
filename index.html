@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unit finder</title>
+<meta name="claude:search" content="An apartment unit finder for a leasing agent. Set a budget, bedrooms, move-in date and renter type, upload the Yardi availability PDF, and see only the available units that fit, cheapest first, with special pricing worked out. It shows what is new or gone since the last upload and matches saved lookout people. Tick units to copy them as email-ready text. Bold purple-to-pink look with glass bubbles, sparkles and colorful unit cards. Also called an availability list or apartment search.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--line:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.45 'DM Sans',system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2F54FF;outline-offset:2px}
+.in{max-width:1100px;margin:auto;padding-inline:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{background:#7B5CFA;color:#fff;padding:20px 0 18px}
+h1{font:400 44px/1.05 Anton,Impact,sans-serif;margin:0}
+header p{margin:4px 0 0;font-weight:700;font-size:14px}
+#old{display:none;background:#FFD86B;color:#111;border-radius:8px;padding:6px 10px;margin-top:10px}
+.f{background:#EDE8FF;border-bottom:3px solid #111;padding:16px 0}
+.g{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.g label,.g .l{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.g input[type=number],.g input[type=date],.g select{height:46px;border:2px solid #111;border-radius:10px;background:#fff;padding:0 12px;font-weight:700}
+#max{width:130px}
+.seg{display:flex;border:2px solid #111;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{height:42px;min-width:44px;padding:0 13px;border:0;border-left:1px solid #111;background:none;font-weight:700}
+.seg button:first-child{border-left:0}.seg [aria-pressed=true]{background:var(--c,#111);color:#fff}
+.g .ck{display:flex;align-items:center;gap:8px;height:46px;margin:0;font-size:15px}
+.ck input,.pick input{width:22px;height:22px;accent-color:#7B5CFA;margin:0}
+.lnk{border:0;background:none;text-decoration:underline;font-weight:700;height:46px;padding:0}
+</style>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.up{display:inline-flex;align-items:center;height:52px;padding:0 20px;background:#D7FF3A;color:#111;border:2px solid #111;border-radius:12px;font-weight:700;cursor:pointer}
+.up:focus-within{outline:3px solid #fff;outline-offset:2px}.up input{position:absolute;opacity:0;width:1px;height:1px}
+body.drag header{background:#D6347F}
+#msg{display:none;background:#fff;color:#111;border-radius:8px;padding:8px 12px;margin-top:12px}
+#chg{padding:14px 0;border-bottom:3px solid #111;background:#FFF1C2;display:none}#chg h2,#look h2{font:400 21px/1.2 Anton,Impact,sans-serif;margin:0 0 6px}
+#chg p{margin:3px 0;font-size:15px}
+</style>
+<header><i class="bb" style="width:190px;height:190px;right:-40px;top:-60px"></i><i class="bb" style="width:90px;height:90px;right:210px;top:78px"></i><i class="bb" style="width:54px;height:54px;right:330px;top:14px"></i><i class="bb" style="width:130px;height:130px;left:38%;bottom:-70px"></i><i class="bb" style="width:40px;height:40px;left:33%;top:20px"></i><svg class="st" style="--s:34px;right:170px;top:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="#D7FF3A" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="st" style="--s:20px;left:45%;top:44px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="#FFD84D" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="st" style="--s:24px;right:40px;bottom:26px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg><div class="in"><div class="top"><div><h1>Unit finder</h1><p id="when">Upload your Yardi availability PDF to start</p></div><label class="up"><input type="file" id="pdf" accept="application/pdf,.pdf">Upload today's PDF</label></div><p id="old">This list isn't from today. Upload a fresh PDF before you quote anything.</p><p id="msg" role="status"></p></div></header>
+
+<section class="f"><div class="in g">
+<div><label for="max">Budget up to</label><input id="max" type="number" inputmode="numeric" min="0" step="50" placeholder="any $"></div>
+<div><span class="l">Bedrooms</span><div class="seg" id="beds"></div></div>
+<div><label for="by">Move-in by</label><input id="by" type="date"></div>
+<div><label for="who">Who's asking</label><select id="who"><option value="grad">Grad / staff</option><option value="ug">Undergrad</option><option value="mc">McDonnell Scholar</option><option value="dd">Dual Degree</option></select></div>
+<div><label for="sort">Sort</label><select id="sort"><option value="price">Cheapest</option><option value="ready">Ready soonest</option><option value="size">Biggest</option></select></div>
+<label class="ck"><input type="checkbox" id="sp" checked>Count the $500 off 2BR special</label>
+<button class="lnk" id="clr" type="button">Clear</button>
+</div></section>
+<style>
+#n{font:400 24px/1.2 Anton,Impact,sans-serif;margin:18px 0 8px}
+ul{list-style:none;margin:0;padding:0;border-top:2px solid #111}
+li{display:grid;grid-template-columns:34px 62px minmax(0,1.5fr) 130px 92px minmax(0,1.1fr) 104px;gap:12px;align-items:center;border-bottom:1px solid #cfd3e6;padding:9px 0}
+li.on{background:#F3EFFF}li.out{opacity:.55}
+.bd{background:var(--c);color:#fff;border-radius:8px;text-align:center;font-weight:700;font-size:14px;padding:5px 0}
+.nm{font-weight:700;font-size:17px;line-height:1.25}.sm{font-size:14px;color:#444;font-weight:500}
+.t{display:inline-block;border-radius:6px;padding:0 7px;font-size:13px;font-weight:700;margin:2px 4px 0 0}
+.pr{font:400 23px/1.1 Anton,Impact,sans-serif}
+.pick{display:flex;justify-content:center;align-items:center;height:44px}
+.app{height:44px;border:2px solid #111;border-radius:10px;background:#fff;font-weight:700;font-size:14px}
+.app[aria-pressed=true]{background:#FFB37A}
+#none{display:none;border:2px solid #111;border-radius:12px;background:#FFF1C2;padding:16px;margin-top:10px}
+#bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 0;display:none}
+#bar .in{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#bar b{flex:1}
+#bar button{height:46px;border-radius:10px;border:0;font-weight:700;padding:0 18px;background:#D7FF3A;color:#111}#bar .u{background:none;color:#fff;text-decoration:underline;padding:0 4px}
+#txt{display:none;width:100%;height:150px;font:500 14px/1.4 'DM Sans',sans-serif;color:#111;border-radius:8px;padding:10px}
+@media(max-width:820px){li{grid-template-columns:34px 54px minmax(0,1fr) auto;gap:4px 10px}.w,.ut{grid-column:3}.w{font-size:14px}.app{grid-column:4;grid-row:2/4;padding:0 10px}.pr{text-align:right}.pr+.x{text-align:right}}
+</style>
+<style>
+#look{padding:14px 0;border-bottom:3px solid #111;background:#FFE0EF}#look form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#look input{height:46px;border:2px solid #111;border-radius:10px;background:#fff;padding:0 12px;width:190px}
+#look button{height:44px;border:2px solid #111;border-radius:10px;background:#fff;font-weight:700;padding:0 14px}
+#look form span{font-size:14px;flex:1 1 220px}.pp{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid #d99bb9}.pp div{flex:1 1 240px}
+.pp:first-child{margin-top:10px}
+</style>
+<div class="duo in"><section id="chg"><div class="in"><h2>Since your last list</h2><div id="chgt"></div></div></section><section id="look"><div class="in"><h2>Keep a lookout</h2><form id="lf"><label for="ln" style="position:absolute;left:-9999px">Initials</label><input id="ln" maxlength="24" placeholder="Initials" autocomplete="off"><button>Save with these filters</button><span>Every upload checks these people for you.</span></form><div id="people"></div></div></section>
+</div><style>
+body{background:#FBF7FF}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#7B5CFA 0%,#B65CF0 48%,#FF6FAE 100%);padding:34px 0 92px;border-bottom:3px solid #111}
+header .in{position:relative;z-index:1}h1{font-size:clamp(46px,8vw,72px);text-shadow:3px 3px 0 #111}
+header p{font-size:15px}.up{box-shadow:4px 4px 0 #111;transition:transform .12s}.up:hover{transform:translate(-2px,-2px)}
+.bb{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 26%,#ffffffd9 0 7%,#ffffff55 9%,#ffffff24 55%,#ffffff4d 100%);border:2px solid #ffffff99}
+.st{position:absolute;width:var(--s);height:var(--s)}
+.f{background:none;border:0;padding:0;margin-top:-66px;position:relative;z-index:2}
+.f .g{background:#fff;border:3px solid #111;border-radius:22px;padding:18px 20px;box-shadow:6px 6px 0 #111;width:calc(100% - 32px);max-width:1068px}
+.g input[type=number],.g input[type=date],.g select{background:#F6F1FF}#max{background:#FFF3B8!important;font-size:19px}
+#chg{background:none;border:0;padding:26px 0 0}#chg h2,#look h2,#n{font-size:26px}
+.cg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.cg b{font-size:14px;min-width:92px}
+.cp{border:2px solid #111;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;background:#fff}
+.cp.nw{background:#FFD84D}.cp.gn{background:#fff;color:#666;border-color:#aaa;text-decoration:line-through}.cp.wa{background:#B8F2D2}.cp.of{background:#eee;border-color:#aaa;color:#555}
+#look{background:none;border:0;padding:22px 0 0}#look .in>form{background:#FFD6E8;border:3px solid #111;border-radius:18px;padding:12px 14px}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.pp{border:3px solid #111;border-radius:18px;padding:12px 14px;margin:0!important;background:var(--k);align-content:start}.pp div{flex:1 1 100%}
+#look .pp button{height:44px}
+#list{border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:16px}
+li{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:#fff;border:3px solid #111;border-radius:20px;overflow:hidden;transition:transform .12s,box-shadow .12s}
+li:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--c)}li.on{background:#FFFBE0;box-shadow:5px 5px 0 #111}li.out{opacity:.6}
+.hd{position:relative;overflow:hidden;background:var(--c);color:#fff;padding:9px 12px 10px;display:flex;justify-content:space-between;align-items:center}
+.hd::before,.hd::after{content:"";position:absolute;border-radius:50%;background:#ffffff2e;border:1.5px solid #ffffff55}
+.hd::before{width:62px;height:62px;right:26px;top:-26px}.hd::after{width:30px;height:30px;right:78px;bottom:-12px}
+.un{font:400 27px/1.1 Anton,Impact,sans-serif;position:relative;z-index:1}.un small{display:block;font:700 13px/1.2 'DM Sans',sans-serif}
+.pick{position:relative;z-index:1;width:44px;margin-right:-8px}.pick input{width:26px;height:26px;accent-color:#111}
+.bod{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-size:16px}.rw{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pr{font-size:31px;text-align:left!important}
+.rd{border:2px solid #111;border-radius:12px;background:var(--d);text-align:center;font-weight:700;font-size:13px;line-height:1.15;padding:4px 9px;white-space:nowrap}.rd b{display:block;font-size:16px}
+.ut{border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;align-self:flex-start;background:#FFE0EF;color:#9E1F5A}.ut.ok{background:#D3F6E5;color:#0A5C39}.ut.q{background:#FFF1C2;color:#6B4E00}
+.app{margin-top:auto;border-radius:12px}.app:hover{background:#F1EBFF}
+#bar{z-index:10}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 26px}.duo .in{padding:0}.cg b{flex:1 0 100%}.cg{gap:6px}
+#none{border-width:3px;border-radius:18px}#bar{border-top:4px solid #D7FF3A}
+@media(max-width:560px){#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.un{font-size:23px}.pr{font-size:25px}.rw{flex-direction:column}.rd b{display:inline}.bod{padding:9px}.f .g{gap:12px 14px}.seg button{padding:0 11px}}
+</style><main class="in"><h2 id="n" aria-live="polite"></h2><div id="none"></div><ul id="list"></ul></main>
+<div id="bar"><div class="in"><b id="pc"></b><button class="u" id="un" type="button">Unpick all</button><button id="cp" type="button">Copy for email</button><textarea id="txt" readonly aria-label="Text for your email"></textarea></div></div>
+<script>
+{
+// ---- Rules you may need to change ----
+const SPECIAL={beds:2,off:500,over:1200}, READY_DAYS=10;
+const OFFLINE=['pershing 6164','pershing 6117','pershing 6176','pershing 7002','cates 6261','cates 6266','cates 6414','eastgate 710','heman 760'];
+// t = pays Ameren, ts = pays Ameren + Spire, e = electric included, eg = both included, g = gas included, p = partly
+const UTIL={"cates 6260": "ts", "cates 6269": "ts", "cates 6270": "ts", "cates 6308": "ts", "cates 6309": "ts", "cates 6311": "ts", "cates 6317": "ts", "cates 6425": "ts", "cates 6429": "ts", "clemens 6265": "t", "clemens 6311": "t", "clemens 6609": "ts", "clemens 6620": "ts", "clemens 6631": "ts", "clemens 6633": "ts", "delmar 6820": "e", "desperes 351": "t", "desperes 353": "t", "eastgate 711": "t", "eastgate 717": "t", "eastgate 720": "t", "eastgate 722": "t", "eastgate 721": "t", "eastgate 736": "t", "eastgate 740": "t", "eastgate 741": "t", "eastgate 746": "t", "eastgate 800": "t", "eastgate 812": "t", "eastgate 816": "t", "eastgate 901": "ts", "eastgate 905": "t", "eastgate 909": "t", "eastgate 915": "t", "heman 736": "ts", "interdrive 708": "p", "interdrive 720": "p", "interdrive 726": "t", "interdrive 738": "p", "interdrive 744": "t", "interdrive 745": "ts", "interdrive 751": "t", "kingsbury 6601": "e", "kingsbury 6609": "e", "kingsbury 6619": "e", "kingsbury 6679": "e", "kingsbury 6683": "e", "kingsland 500": "e", "kingsland 502": "e", "kingsland 504": "e", "kingsbury 6823": "e", "kingsbury 6833": "t", "kingsbury 6837": "e", "kingsland 520": "p", "kingsland 722": "ts", "kingsland 725": "e", "laclede 4900": "ts", "leland 718": "ts", "leland 759": "t", "clemens 6602": "t", "leland 805": "ts", "leland 809": "ts", "clemens 6603": "ts", "leland 821": "eg", "leland 876": "ts", "leland 880": "ts", "leland 882": "ts", "leland 886": "ts", "limit 710": "t", "limit 715": "t", "limit 727": "t", "mcpherson 6001": "t", "mcpherson 6005": "t", "mcpherson 6188": "e", "melville 551": "e", "melville 563": "e", "pershing 6010": "e", "pershing 6014": "e", "pershing 6015": "t", "pershing 6021": "t", "pershing 6030": "t", "pershing 6054": "e", "pershing 6060": "e", "pershing 6100": "e", "pershing 6104": "e", "pershing 6110": "e", "pershing 6111": "t", "pershing 6116": "e", "pershing 6124": "t", "pershing 6127": "t", "pershing 6132": "ts", "pershing 6133": "t", "pershing 6134": "ts", "pershing 6136": "ts", "pershing 6139": "ts", "pershing 6156": "ts", "pershing 6163": "t", "pershing 6169": "t", "pershing 6170": "t", "pershing 7001": "ts", "pershing 7020": "e", "pershing 7036": "ts", "skinker 304": "t", "skinker 310": "t", "skinker 610": "t", "syracuse 727": "ts", "washington 6609": "e", "washington 6625": "e", "washington 6628": "e", "washington 6629": "ts", "washington 6633": "t", "washington 6639": "t", "washington 6640": "e", "washington 6647": "ts", "washington 6665": "e", "washington 6677": "ts", "washington 6678": "p", "waterman 6000": "t", "waterman 6020": "t", "waterman 6031": "ts", "waterman 6109": "ts", "waterman 6136": "t", "waterman 6142": "t", "waterman 6145": "g", "waterman 6146": "t", "waterman 6152": "e", "waterman 6158": "g", "westgate 726": "eg", "westgate 735": "e", "westgate 736": "eg", "westgate 739": "e", "westgate 740": "eg", "westgate 745": "eg", "westgate 746": "t", "westgate 749": "eg", "westgate 750": "t"};
+const PARALLEL=['heman 736','laclede 4900','leland 718','leland 876','leland 882'];
+const LEAD=[];
+const SEED=null;
+// ---- End of rules ----
+const $=i=>document.getElementById(i),C=['#7B5CFA','#D6347F','#1C7FCB','#B9630E'],DC=['#A5E4FF','#FFC2DD','#FFD9A8','#D9CCFF','#C8F5D9','#FFE98A'],B=['Studio','1 bed','2 bed','3 bed'];
+const TG={r3:['3-3 reserved','#FFD8A8'],mc:['McDonnell only','#D7FF3A'],dd:['Dual Degree only','#D7FF3A'],par:['Parallel','#FFD0E6'],lc:['725 Kingsland','#E3DCFF']};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},now=new Date(),t10=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+10));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const UN={e:'Elec incl.',eg:'Elec + gas incl.',g:'Gas incl. (not elec)',t:'Pays Ameren',ts:'Pays Ameren + Spire',p:'Partial ?'};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+// raw row: [property, unit, beds, rent, sqft, date available, days vacant, notice]
+function make([p,un,b,r,s,av,dv,nt]){
+ const m=un.match(/^(\d{3,4})-(\w+)$/),segs=p.split('&'),seg=(m&&segs.find(q=>q.includes(m[1])))||segs[0];
+ const street=seg.replace(/^[\d,\-\s\/a]+(?=[A-Z])/,'').replace(/ - .*| Blvd\.?| Ave\.?/g,'').trim(),num=(seg.match(/\d{3,4}/)||[''])[0];
+ let a=(m?m[1]:num)+' '+street,u=m?m[2]:un,key=street.replace(/^N\. /,'').toLowerCase().replace(/ /g,'')+' '+num;
+ const lc=/Lewis/.test(p),mp=/^6188/.test(p);
+ if(lc){a='Lewis Collaborative';u=un;key='kingsland 725'}else if(mp){a='6188 McPherson';key='mcpherson 6188'}
+ const g=lc?'lc':mp&&/^[26]\d\d$/.test(un)?'dd':key=='melville 551'||key=='washington 6609'?'mc':PARALLEL.includes(key)?'par':/^westgate (726|735|736|739|740|745|749)$|^leland 821$/.test(key)?'r3':'';
+ const base=nt?dt(av):new Date(Math.max(dt(av),new Date().setHours(0,0,0,0))),rd=iso(new Date(base.getFullYear(),base.getMonth(),base.getDate()+READY_DAYS));
+ return{id:a+' '+u,a,u,b,r,s,d:rd<t10?t10:rd,ut:UN[UTIL[key]]||'?',g,dv:nt?0:dv,off:OFFLINE.includes(key),lead:LEAD.includes(a+' '+u),sp:b==SPECIAL.beds&&r>SPECIAL.over?r-SPECIAL.off:0}}
+// D = {date, rows, prev:{date, r:{id:rent}}}
+let D=get('unit-finder-list',null);if(SEED&&(!D||D.date<SEED.date))D=SEED;
+let L=[],HID=[],LK=get('unit-finder-lookouts',[]);
+function load(){const all=D?D.rows.map(make):[];HID=all.filter(x=>x.off);L=all.filter(x=>!x.off);
+ const pv=D&&D.prev;for(const x of L){x.nw=pv?!(x.id in pv.r):false;x.was=pv&&pv.r[x.id]!=x.r?pv.r[x.id]:0}}
+const usd=n=>'$'+n.toLocaleString('en-US'),day=s=>dt(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const blank=()=>({max:'',bed:-1,by:'',who:'grad',sort:'price',sp:true,pick:[]});
+let S=blank(),A=get('unit-finder-apps',SEED?SEED.apps:{});
+const out=x=>!!A[x.id],cost=x=>S.sp&&x.sp?x.sp:x.r;
+const who=x=>S.who=='ug'?x.g=='lc'||x.g=='par':(x.g!='mc'||S.who=='mc')&&(x.g!='dd'||S.who=='dd');
+const fit=(x,m=S.max,by=S.by)=>who(x)&&(S.bed<0||x.b==S.bed)&&(!m||cost(x)<=+m)&&(!by||x.d<=by);
+const fits=(f,x)=>{const k=S;S={...blank(),...f};const r=fit(x)&&!out(x);S=k;return r};
+function draw(){
+ $('max').value=S.max;$('by').value=S.by;$('who').value=S.who;$('sort').value=S.sort;$('sp').checked=S.sp;
+ $('beds').innerHTML=['Any','Studio','1','2','3'].map((t,i)=>`<button type="button" data-b="${i-1}" aria-pressed="${S.bed==i-1}" style="--c:${C[i-1]||'#111'}">${t}</button>`).join('');
+ list()}
+function list(){
+ const k={price:(a,b)=>cost(a)-cost(b)||(a.d<b.d?-1:1),ready:(a,b)=>a.d<b.d?-1:a.d>b.d?1:cost(a)-cost(b),size:(a,b)=>b.s-a.s}[S.sort];
+ const R=L.filter(x=>fit(x)).sort((a,b)=>out(a)-out(b)||k(a,b)),free=R.filter(x=>!out(x)).length;
+ $('n').textContent=free+(free==1?' unit fits':' units fit')+(R.length>free?' · '+(R.length-free)+' with an app out, at the bottom':'');
+ let msg='';if(!D)msg='No list yet. Upload the Yardi availability PDF with the button at the top, or drag it onto this page.';else if(!free){const c=L.filter(x=>fit(x,'')&&!out(x)).sort((a,b)=>cost(a)-cost(b))[0],e=L.filter(x=>fit(x,S.max,'')&&!out(x)).sort((a,b)=>a.d<b.d?-1:1)[0];
+  msg='Nothing open fits all of that.'+(S.max&&c?` The cheapest that matches the rest is ${c.a} ${c.u} at ${usd(cost(c))}.`:'')+(S.by&&e?` The soonest in budget is ${e.a} ${e.u}, ready ${day(e.d)}.`:'')+' Save them under Keep a lookout.'}
+ $('none').textContent=msg;$('none').style.display=msg?'block':'none';
+ $('list').innerHTML=R.map(x=>{const p=S.pick.includes(x.id),o=out(x),tg=TG[x.g],T=(t,c)=>`<span class="t" style="background:${c}">${t}</span>`;
+  const ut=x.ut=='Partial ?'?['Partly included, ask Sandi','q']:x.ut=='?'?['Utilities not in the sheet','q']:x.ut=='Elec incl.'?['Electric included','ok']:x.ut=='Elec + gas incl.'?['Electric + gas included','ok']:x.ut=='Gas incl. (not elec)'?['Gas included, pays Ameren','ok']:[x.ut,''];
+  return `<li class="${p?'on ':''}${o?'out':''}" style="--c:${C[x.b]};--d:${DC[Math.floor((dt(x.d)-now)/6048e5+1)%DC.length]}"><div class="hd"><span class="un">${esc(x.u)}<small>${B[x.b]}</small></span><label class="pick"><input type="checkbox" data-p="${esc(x.id)}" ${p?'checked':''} aria-label="Pick ${esc(x.id)}"></label></div><div class="bod"><div class="nm">${esc(x.a)}</div><div class="rw"><div class="pr">${usd(cost(x))}</div><div class="rd">Ready <b>${day(x.d)}</b></div></div><div class="sm">${S.sp&&x.sp?`then ${usd(x.r)} · `:''}${x.s.toLocaleString()} sq ft</div><span class="ut ${ut[1]}">${ut[0]}</span><div>${x.nw?T('New','#FFD84D'):''}${tg?T(...tg):''}${/^551 Melville 1[NS]$|^66(09|11) Washington 1S$/.test(x.id)?T('ADA','#DCE5FF'):''}${x.lead?T('Known lead hazard, check first','#FF9A8A'):''}${x.was?T('Was '+usd(x.was),'#B8F2D2'):''}${x.dv>=200?T('Empty '+x.dv+' days','#FFE0EF'):''}</div><button type="button" class="app" data-a="${esc(x.id)}" aria-pressed="${o}">${o?'App out':'Mark app'}</button></div></li>`}).join('');
+ bar()}
+function bar(){const n=S.pick.length;$('bar').style.display=n?'block':'none';$('pc').textContent=n+' picked';$('txt').style.display='none';$('cp').textContent='Copy for email'}
+const UT={'Elec incl.':'Electric is included.','Elec + gas incl.':'Electric and gas are included.','Gas incl. (not elec)':"Gas is included, and you'd set up Ameren (electric) in your name.",'Pays Ameren':"You'd set up Ameren (electric) in your name.",'Pays Ameren + Spire':"You'd set up Ameren (electric) and Spire (gas) in your name."};
+const text=()=>L.filter(x=>S.pick.includes(x.id)).sort((a,b)=>cost(a)-cost(b)).map(x=>`• ${x.g=='lc'?'725 Kingsland (Lewis Collaborative)':x.a}, Unit ${x.u}: ${x.b?x.b+' bedroom':'studio'}, ${x.s.toLocaleString()} sq ft, ${usd(x.r)}/month. Move-in ready ${dt(x.d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.${S.sp&&x.sp?` With our current special, it's ${usd(x.sp)}/month for your first lease term with a 9+ month lease.`:''}${UT[x.ut]?' '+UT[x.ut]:''}`).join('\n');
+for(const i of['max','by','who','sort'])$(i).addEventListener('input',e=>{S[i]=e.target.value;list()});
+$('sp').addEventListener('change',e=>{S.sp=e.target.checked;list()});
+$('beds').addEventListener('click',e=>{const b=e.target.dataset.b;if(b!=null){S.bed=+b;draw()}});
+$('clr').addEventListener('click',()=>{S={...blank(),pick:S.pick};draw()});
+$('un').addEventListener('click',()=>{S.pick=[];list()});
+$('list').addEventListener('change',e=>{const p=e.target.dataset.p;if(p){S.pick=e.target.checked?[...S.pick,p]:S.pick.filter(q=>q!=p);e.target.closest('li').classList.toggle('on',e.target.checked);bar()}});
+$('list').addEventListener('click',e=>{const a=e.target.dataset.a;if(a){A[a]=!out(L.find(x=>x.id==a));put('unit-finder-apps',A);list();people()}});
+$('cp').addEventListener('click',async()=>{const t=text();try{await navigator.clipboard.writeText(t);$('cp').textContent='Copied!'}catch(e){$('txt').value=t;$('txt').style.display='block';$('txt').select();$('cp').textContent='Press Ctrl+C'}});
+const BN=b=>b<0?'any size':B[b],fd=s=>dt(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function people(){$('people').innerHTML=LK.map((p,i)=>{const M=L.filter(x=>fits(p,x)),n=M.filter(x=>x.nw).length;
+ return `<div class="pp" style="--k:${['#E4F0FF','#FFF1B8','#E9E2FF','#FFE0C7','#D9F7E6'][i%5]}"><div><b>${esc(p.name)}</b> · ${BN(p.bed)}${p.max?' · up to '+usd(+p.max):''}${p.by?' · by '+day(p.by):''}<br>${M.length} fit${n?` <span class="t" style="background:#FFD86B">${n} new, email them</span>`:''}</div><button type="button" data-s="${i}">Show units</button><button type="button" data-x="${i}">Remove</button></div>`}).join('')}
+function top(){
+ $('when').textContent=D?'Yardi list from '+fd(D.date)+' · '+L.length+' units':'Upload your Yardi availability PDF to start';
+ $('old').style.display=D&&D.date!=iso(new Date())?'block':'none';
+ const pv=D&&D.prev,N=L.filter(x=>x.nw),H=pv?Object.keys(pv.r).filter(k=>!L.some(x=>x.id==k)):[],W=L.filter(x=>x.was);
+ $('chg').style.display=pv?'block':'none';
+ const ln=(t,a)=>a.length?`<div class="cg"><b>${t} (${a.length})</b>${a.map(q=>`<span class="cp ${{New:'nw',Gone:'gn','Price changed':'wa'}[t]||'of'}">${esc(q)}</span>`).join('')}</div>`:'';
+ $('chgt').innerHTML=pv?(ln('New',N.sort((a,b)=>cost(a)-cost(b)).map(x=>x.id+' '+usd(x.r)))+ln('Gone',H)+ln('Price changed',W.map(x=>`${x.id} ${usd(x.was)} to ${usd(x.r)}`))||'<p>Nothing changed.</p>')+ln('Left off, offline',HID.map(x=>x.id)):''}
+const say=t=>{$('msg').textContent=t;$('msg').style.display=t?'block':'none'};
+async function lib(){const here=f=>new URL(f,document.baseURI).href,cdn=f=>'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/'+f.replace('.js','.mjs');
+ for(const u of[here,cdn])try{await import(u('pdf.worker.min.js'));return await import(u('pdf.min.js'))}catch(e){}
+ throw Error('The PDF reader did not load. Refresh the page and try again.')}
+const MO='JanFebMarAprMayJunJulAugSepOctNovDec',pd=t=>{const m=t.match(/(\w{3}) (\d+), (\d{4})/);return m[3]+'-'+String(MO.indexOf(m[1])/3+1).padStart(2,'0')+'-'+m[2].padStart(2,'0')};
+async function read(file){
+ const P=await lib(),doc=await P.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;let date='',rows=[],bad=[];
+ for(let n=1;n<=doc.numPages;n++){const T=(await(await doc.getPage(n)).getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>({t:i.str.trim(),x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y),Y=[];
+  for(const i of T){const l=Y[Y.length-1];l&&Math.abs(l.y-i.y)<3?l.i.push(i):Y.push({y:i.y,i:[i]})}
+  for(const l of Y){const t=l.i.sort((a,b)=>a.x-b.x).map(i=>i.t).join(' ').replace(/\s+/g,' ');
+   if(!date&&/Date: ?\w{3} \d+, \d{4}/.test(t))date=pd(t.slice(t.indexOf('Date:')+5));
+   if(!t.includes('$'))continue;
+   const m=t.match(/^(.+) (\S+) (\S+) (\d) \$ ?([\d,]+)\.\d\d (\w{3} \d+, \d{4})(?: (-?\d+))? (\d+) ([A-Z][a-z]+)/);
+   if(m)rows.push([m[1],m[2],+m[4],+m[5].replace(/,/g,''),+m[8],pd(m[6]),Math.max(0,+(m[7]||0)),m[9]=='Notice'?1:0]);else bad.push(t)}}
+ if(!rows.length||!date)throw Error("That doesn't look like the Yardi Availability and Traffic PDF. Nothing was changed.");
+ return{date,rows,bad}}
+async function take(file){if(!file)return;say('Reading your PDF...');
+ try{const N=await read(file);
+  if(D&&N.date<D.date){say('That PDF is from '+fd(N.date)+', older than the list you have. Nothing was changed.');return}
+  const prev=D?(D.date==N.date?D.prev:{date:D.date,r:Object.fromEntries(L.map(x=>[x.id,x.r]))}):null;
+  D={date:N.date,rows:N.rows,prev};load();
+  for(const k in A)if(!L.some(x=>x.id==k))delete A[k];S.pick=S.pick.filter(p=>L.some(x=>x.id==p));
+  const ok=put('unit-finder-list',D);put('unit-finder-apps',A);top();people();draw();
+  say('Updated: '+N.rows.length+' units read.'+(N.bad.length?' Could not read '+N.bad.length+' line(s), check these in Yardi: '+N.bad.join(' | '):'')+(ok?'':' This browser would not save it, so upload again next time.'))
+ }catch(e){say(/Invalid PDF/.test(e.message)?'That file is not a PDF I can read. Nothing was changed.':e.message||'That PDF could not be read. Nothing was changed.')}}
+$('pdf').addEventListener('change',e=>{take(e.target.files[0]);e.target.value=''});
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');take(e.dataTransfer.files[0])});
+$('lf').addEventListener('submit',e=>{e.preventDefault();const n=$('ln').value.trim();if(!n){$('ln').focus();return}LK.push({name:n,max:S.max,bed:S.bed,by:S.by,who:S.who,sp:S.sp});$('ln').value='';if(!put('unit-finder-lookouts',LK))say('This browser would not save that person.');people()});
+$('people').addEventListener('click',e=>{const{s,x}=e.target.dataset;if(s!=null){const{name,...f}=LK[s];S={...blank(),...f,pick:S.pick};draw();$('n').scrollIntoView({block:'start'})}if(x!=null){LK.splice(x,1);put('unit-finder-lookouts',LK);people()}});
+load();
+const start=d=>{if(d&&d.S)S={...blank(),...d.S,pick:(d.S.pick||[]).filter(p=>L.some(x=>x.id==p))};top();people();draw()},h=window.claude?.hot;
+h?.snapshot?.(()=>({S}));h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
